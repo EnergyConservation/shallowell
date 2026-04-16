@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Shallow Well Calculator Mobile</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --good: #15803d;
+      --bad: #b91c1c;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 8px 0;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: 24px; }
+    h2 { font-size: 19px; }
+
+    .sub, .small {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .notice {
+      padding: 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: 10px;
+    }
+
+    .grid, .grid-3 {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+      appearance: none;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+    }
+
+    .row {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+      margin-top: 12px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--accent);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.995);
+    }
+
+    button.secondary { background: #374151; }
+    button.ghost { background: #6b7280; }
+    button.success { background: #15803d; }
+
+    .photo-wrap img {
+      width: 100%;
+      min-height: 180px;
+      max-height: 320px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: white;
+    }
+
+    .metric .name {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 22px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .status-good { color: var(--good); }
+    .status-bad { color: var(--bad); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef2ff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .sticky-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: rgba(243,247,251,0.95);
+      backdrop-filter: blur(6px);
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom)) 0;
+    }
+
+    .sticky-actions .inner {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    @media (min-width: 700px) {
+      .wrap { padding: 18px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sticky-actions .inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Shallow Well Calculator</h1>
+      <div class="sub">Mobile-compatible standalone form for Android and iPhone browsers.</div>
+      <div style="margin-top:8px;">
+        <span class="pill">Phone Ready</span>
+        <span class="pill">GPS</span>
+        <span class="pill">Camera</span>
+        <span class="pill">Offline Save</span>
+      </div>
+      <div class="notice">
+        For best results on phones, open this file in Chrome, Safari, Samsung Internet, or Edge. Allow location and camera permissions when prompted.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Interview and Well Information</h2>
+      <div class="grid">
+        <div class="field">
+          <label>1. District</label>
+          <select id="district">
+            <option value="">Select District</option>
+            <option>City Proper</option>
+            <option>Arevalo</option>
+            <option>Mandurriao</option>
+            <option>LaPaz</option>
+            <option>Jaro</option>
+            <option>Lapuz</option>
+            <option>Molo</option>
+          </select>
+        </div>
+        <div class="field"><label>2. Barangay</label><input id="barangay" type="text" /></div>
+        <div class="field"><label>3. Zone</label><input id="zone" type="text" /></div>
+        <div class="field"><label>4A. GPS Coordinate Latitude X</label><input id="latX" type="number" step="any" inputmode="decimal" /></div>
+        <div class="field"><label>4B. GPS Coordinate Latitude Y</label><input id="latY" type="number" step="any" inputmode="decimal" /></div>
+        <div class="field"><label>5. Name of the Interviewee</label><input id="interviewee" type="text" /></div>
+        <div class="field"><label>6. Date and Time of Interview</label><input id="interviewDateTime" type="datetime-local" /></div>
+        <div class="field">
+          <label>7. Gina-usar sang Pamilya (Owned)</label>
+          <select id="usedByFamily">
+            <option value="">Select</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>8. Gina-usar sang pamilya kag pumuluyo</label>
+          <select id="usedByFamilyResidents">
+            <option value="">Select</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field"><label>9. Pila ka tawo ang naga-usar sang tubig sang bubon adlaw (Population)</label><input id="population" type="number" min="0" inputmode="numeric" /></div>
+        <div class="field"><label>10. Pila ka tabay ang bubon (1-10 or manual)</label><input id="wellDepth" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+        <div class="field"><label>11. Pila ka tabay ang normal na level (1-10)</label><input id="normalLevel" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+        <div class="field"><label>12. Pila ka tabay sa subong (1-10)</label><input id="currentLevel" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+        <div class="field">
+          <label>13. Other water source</label>
+          <select id="otherWaterSource">
+            <option value="">Select</option>
+            <option>MIWD</option>
+            <option>Water refilling station</option>
+            <option>Delivery</option>
+            <option>Others</option>
+          </select>
+        </div>
+        <div class="field"><label>14. Sa diin gina usar ang tubig</label><input id="waterUse" type="text" placeholder="Manual input" /></div>
+        <div class="field"><label>21. Remarks</label><textarea id="remarks"></textarea></div>
+      </div>
+
+      <div class="row">
+        <button type="button" id="gpsBtn">Detect GPS Coordinate</button>
+        <button type="button" class="secondary" id="photoBtn">Take or Choose Photo</button>
+        <button type="button" class="ghost" id="todayBtn">Set Date and Time Now</button>
+      </div>
+
+      <input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none" />
+
+      <div class="grid" style="margin-top:14px;">
+        <div class="field">
+          <label>Photo File Name</label>
+          <input id="photoName" type="text" readonly />
+        </div>
+        <div class="photo-wrap">
+          <label>Photo Preview</label>
+          <img id="photoPreview" alt="No photo selected" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Automatic Computation</h2>
+      <div class="result-grid">
+        <div class="metric"><div class="name">15. Volume per Shallow Well</div><div class="value" id="volumePerWell">0 L</div></div>
+        <div class="metric"><div class="name">16. Total Daily Water Need</div><div class="value" id="dailyNeed">0 L</div></div>
+        <div class="metric"><div class="name">17. Current Supply of Shallow Wells</div><div class="value" id="currentSupply">0 L</div></div>
+        <div class="metric"><div class="name">18. Available Water Supply</div><div class="value" id="availableSupply">0 L</div></div>
+        <div class="metric"><div class="name">19. Status of Water Sufficiency</div><div class="value" id="status">Sufficient</div></div>
+        <div class="metric"><div class="name">20. Individuals Affected</div><div class="value" id="affected">0</div></div>
+      </div>
+      <p class="small">Volume = Normal Level × 200. Daily Need = Population × 30. Current Supply = Current Level × 200. Available Supply = Current Supply − Daily Need.</p>
+    </div>
+
+    <div class="card">
+      <h2>Saved Records</h2>
+      <div class="small">Records are saved on the same phone or browser using local storage.</div>
+      <div class="table-wrap">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Barangay</th>
+              <th>Zone</th>
+              <th>Interviewee</th>
+              <th>Date/Time</th>
+              <th>Population</th>
+              <th>Normal Level</th>
+              <th>Current Level</th>
+              <th>Daily Need</th>
+              <th>Current Supply</th>
+              <th>Available Supply</th>
+              <th>Status</th>
+              <th>Affected</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sticky-actions">
+      <div class="wrap" style="padding-top:0; padding-bottom:0;">
+        <div class="inner">
+          <button class="success" onclick="addRecord()">Add Record</button>
+          <button class="secondary" onclick="exportCSV()">Export CSV</button>
+          <button class="ghost" onclick="clearForm()">Clear Form</button>
+          <button class="ghost" onclick="clearRecords()">Delete All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ids = [
+      'district','barangay','zone','latX','latY','interviewee','interviewDateTime','usedByFamily',
+      'usedByFamilyResidents','population','wellDepth','normalLevel','currentLevel','otherWaterSource',
+      'waterUse','remarks'
+    ];
+
+    const STORAGE_KEY = 'shallow_well_records_mobile_v1';
+    let currentPhotoData = '';
+    let records = [];
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    function num(id) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function text(id) {
+      return document.getElementById(id).value || '';
+    }
+
+    function formatLiters(n) {
+      return `${n.toLocaleString(undefined, { maximumFractionDigits: 2 })} L`;
+    }
+
+    function calculate() {
+      const population = num('population');
+      const normalLevel = num('normalLevel');
+      const currentLevel = num('currentLevel');
+
+      const volumePerWell = normalLevel * 200;
+      const dailyNeed = population * 30;
+      const currentSupply = currentLevel * 200;
+      const availableSupply = currentSupply - dailyNeed;
+      const status = availableSupply >= 0 ? 'Sufficient' : 'Insufficient';
+      const affected = status === 'Insufficient' ? population : 0;
+
+      document.getElementById('volumePerWell').textContent = formatLiters(volumePerWell);
+      document.getElementById('dailyNeed').textContent = formatLiters(dailyNeed);
+      document.getElementById('currentSupply').textContent = formatLiters(currentSupply);
+      document.getElementById('availableSupply').textContent = formatLiters(availableSupply);
+
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = status;
+      statusEl.className = status === 'Sufficient' ? 'value status-good' : 'value status-bad';
+
+      document.getElementById('affected').textContent = affected.toLocaleString();
+
+      return { volumePerWell, dailyNeed, currentSupply, availableSupply, status, affected };
+    }
+
+    function currentRecord() {
+      const computed = calculate();
+      return {
+        district: text('district'),
+        barangay: text('barangay'),
+        zone: text('zone'),
+        latX: text('latX'),
+        latY: text('latY'),
+        interviewee: text('interviewee'),
+        interviewDateTime: text('interviewDateTime'),
+        usedByFamily: text('usedByFamily'),
+        usedByFamilyResidents: text('usedByFamilyResidents'),
+        population: num('population'),
+        wellDepth: num('wellDepth'),
+        normalLevel: num('normalLevel'),
+        currentLevel: num('currentLevel'),
+        otherWaterSource: text('otherWaterSource'),
+        waterUse: text('waterUse'),
+        remarks: text('remarks'),
+        photoName: text('photoName'),
+        photoData: currentPhotoData,
+        volumePerWell: computed.volumePerWell,
+        dailyNeed: computed.dailyNeed,
+        currentSupply: computed.currentSupply,
+        availableSupply: computed.availableSupply,
+        status: computed.status,
+        affected: computed.affected
+      };
+    }
+
+    function addRecord() {
+      const record = currentRecord();
+      records.push(record);
+      saveRecords();
+      renderTable();
+      clearForm();
+      alert('Record added successfully.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector('#recordsTable tbody');
+      tbody.innerHTML = '';
+      records.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(r.district)}</td>
+          <td>${escapeHtml(r.barangay)}</td>
+          <td>${escapeHtml(r.zone)}</td>
+          <td>${escapeHtml(r.interviewee)}</td>
+          <td>${escapeHtml(r.interviewDateTime)}</td>
+          <td>${r.population}</td>
+          <td>${r.normalLevel}</td>
+          <td>${r.currentLevel}</td>
+          <td>${r.dailyNeed}</td>
+          <td>${r.currentSupply}</td>
+          <td>${r.availableSupply}</td>
+          <td>${escapeHtml(r.status)}</td>
+          <td>${r.affected}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) records = parsed;
+      } catch (e) {
+        console.warn('Could not load saved records.', e);
+        records = [];
+      }
+      renderTable();
+    }
+
+    function exportCSV() {
+      if (records.length === 0) {
+        alert('No records to export yet. Please add at least one record.');
+        return;
+      }
+      const headers = [
+        'District','Barangay','Zone','Latitude X','Latitude Y','Name of Interviewee','Date and Time of Interview',
+        'Gina-usar sang Pamilya (Owned)','Gina-usar sang pamilya kag pumuluyo','Population','Well Depth',
+        'Normal Level','Current Level','Other Water Source','Sa diin gina usar ang tubig','Remarks',
+        'Photo File Name','Volume per Shallow Well','Total Daily Water Need','Current Supply of Shallow Wells',
+        'Available Water Supply','Status of Water Sufficiency','Individuals Affected'
+      ];
+      const rows = records.map(r => [
+        r.district,r.barangay,r.zone,r.latX,r.latY,r.interviewee,r.interviewDateTime,
+        r.usedByFamily,r.usedByFamilyResidents,r.population,r.wellDepth,r.normalLevel,
+        r.currentLevel,r.otherWaterSource,r.waterUse,r.remarks,r.photoName,
+        r.volumePerWell,r.dailyNeed,r.currentSupply,r.availableSupply,r.status,r.affected
+      ]);
+      const content = [headers, ...rows]
+        .map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      downloadFile('shallow_well_records_mobile.csv', content, 'text/csv;charset=utf-8;');
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    function clearForm() {
+      ids.forEach(id => document.getElementById(id).value = '');
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoName').value = '';
+      document.getElementById('photoPreview').removeAttribute('src');
+      currentPhotoData = '';
+      calculate();
+    }
+
+    function clearRecords() {
+      if (!confirm('Delete all saved records on this device?')) return;
+      records = [];
+      saveRecords();
+      renderTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - tzOffset * 60000).toISOString().slice(0,16);
+      document.getElementById('interviewDateTime').value = local;
+    });
+
+    document.getElementById('gpsBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported on this device/browser.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById('latX').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('latY').value = pos.coords.longitude.toFixed(6);
+        },
+        () => {
+          alert('Unable to detect GPS coordinate. Please allow location access.');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    document.getElementById('photoBtn').addEventListener('click', () => {
+      document.getElementById('photoInput').click();
+    });
+
+    document.getElementById('photoInput').addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('photoName').value = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentPhotoData = e.target.result || '';
+        document.getElementById('photoPreview').src = currentPhotoData;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    calculate();
+    loadRecords();
+  </script>
+</body>
+</html>
